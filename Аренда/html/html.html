@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarRent - Аренда автомобилей премиум-класса</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', 'Arial', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffd700;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ffd700;
+        }
+
+        /* Стили для модальных окон */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #ffd700;
+            box-shadow: 0 20px 60px rgba(255, 215, 0, 0.3);
+            transform: translateY(-50px);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .modal.success .modal-icon {
+            color: #4CAF50;
+        }
+
+        .modal.error .modal-icon {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .modal-message {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .modal-button {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .modal-button:hover {
+            background: #ffed4a;
+            transform: translateY(-2px);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #ffd700;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #ffed4a;
+        }
+
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(10, 10, 10, 0.7), rgba(10, 10, 10, 0.8)),
+                        url('https://avatars.mds.yandex.net/i?id=76a6f3913b1bfcf14fb76ec92e1b4819_l-5341819-images-thumbs&n=13');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: 80px;
+        }
+
+        .hero-content {
+            background: rgba(26, 26, 26, 0.8);
+            padding: 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid #ffd700;
+            max-width: 800px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #ffd700;
+        }
+
+        .hero-content p {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            background: #ffd700;
+            color: #000;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background: #ffed4a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255,215,0,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 50px;
+            color: #ffd700;
+        }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .car-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #333;
+        }
+
+        .car-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255,215,0,0.1);
+            border-color: #ffd700;
+        }
+
+        .car-image {
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .car-info {
+            padding: 25px;
+        }
+
+        .car-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .car-model {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .car-price {
+            font-size: 1.3em;
+            color: #ffd700;
+            font-weight: 700;
+        }
+
+        .car-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .car-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .rent-button {
+            width: 100%;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .rent-button:hover {
+            background: #ffd700;
+            color: #000;
+        }
+
+        /* Новые стили для преимуществ */
+        .advantages-section {
+            background: #1a1a1a;
+            padding: 80px 0;
+            border-top: 2px solid #ffd700;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .advantages-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .advantage-card {
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #444;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .advantage-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 15px 30px rgba(255,215,0,0.1);
+        }
+
+        .advantage-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #ffd700;
+        }
+
+        .advantage-icon {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .advantage-title {
+            font-size: 1.4em;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .advantage-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .advantage-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .advantage-list li:last-child {
+            border-bottom: none;
+        }
+
+        .list-icon {
+            color: #ffd700;
+            font-size: 1.1em;
+        }
+
+        .discount-section {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            padding: 50px;
+            border-radius: 20px;
+            margin-top: 50px;
+            border: 2px solid #ffd700;
+            text-align: center;
+        }
+
+        .discount-title {
+            font-size: 2em;
+            color: #ffd700;
+            margin-bottom: 30px;
+        }
+
+        .discount-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .discount-card {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #ffd700;
+        }
+
+        .discount-value {
+            font-size: 2.2em;
+            color: #ffd700;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .discount-condition {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .form-section {
+            background: #1a1a1a;
+            padding: 50px;
+            border-radius: 15px;
+            margin-top: 50px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        .user-panel {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 1px solid #ffd700;
+        }
+
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        /* Стили для контактов */
+        .contacts-section {
+            background: #1a1a1a;
+            padding: 60px 0;
+            border-top: 2px solid #ffd700;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .contacts-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .contacts-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .contacts-header h2 {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .contact-column {
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #444;
+        }
+
+        .contact-item {
+            margin-bottom: 25px;
+        }
+
+        .contact-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .contact-label {
+            font-size: 1.1em;
+            color: #ffd700;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .contact-value {
+            font-size: 1.2em;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .contact-subvalue {
+            font-size: 1em;
+            color: #cccccc;
+            opacity: 0.8;
+        }
+
+        .phone-number {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .phone-icon {
+            color: #ffd700;
+            font-size: 1.2em;
+        }
+
+        .address-icon {
+            color: #ffd700;
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+
+        .work-hours {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+        }
+
+        .work-hours-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 0;
+        }
+
+        .work-days {
+            color: #ffffff;
+        }
+
+        .work-time {
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .map-column {
+            grid-column: span 2;
+        }
+
+        .map-container {
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #ffd700;
+            position: relative;
+        }
+
+        .map-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .map-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .map-text {
+            text-align: center;
+        }
+
+        .map-link {
+            color: #ffd700;
+            text-decoration: none;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .map-link:hover {
+            background: #ffd700;
+            color: #000;
+        }
+
+        .footer {
+            background: #1a1a1a;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-logo {
+            font-size: 2em;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.2em;
+            }
+
+            .hero-content {
+                padding: 30px 20px;
+            }
+
+            .cars-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .advantages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contacts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .map-column {
+                grid-column: span 1;
+            }
+
+            .contact-column {
+                padding: 20px;
+            }
+
+            .discount-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Модальные окна -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal success">
+            <button class="close-modal" onclick="closeModal('successModal')">×</button>
+            <div class="modal-icon">✅</div>
+            <h3 class="modal-title">Успешно!</h3>
+            <p class="modal-message" id="successMessage"></p>
+            <button class="modal-button" onclick="closeModal('successModal')">Продолжить</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="errorModal">
+        <div class="modal error">
+            <button class="close-modal" onclick="closeModal('errorModal')">×</button>
+            <div class="modal-icon">❌</div>
+            <h3 class="modal-title">Ошибка!</h3>
+            <p class="modal-message" id="errorMessage"></p>
+            <button class="modal-button" onclick="closeModal('errorModal')">Продолжить</button>
+        </div>
+    </div>
+
+    <header class="header">
+        <nav class="nav">
+            <a href="#" class="logo">CAR<span style="color: white;">RENT</span></a>
+            <div class="nav-links">
+                <a href="#cars">Автопарк</a>
+                <a href="#rent">Аренда</a>
+                <a href="#advantages">Преимущества</a>
+                <a href="#contacts">Контакты</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>АРЕНДА ПРЕМИУМ АВТОМОБИЛЕЙ</h1>
+            <p>Элитные автомобили для вашего комфорта и стиля</p>
+            <a href="#cars" class="cta-button">Смотреть автопарк</a>
+        </div>
+    </section>
+
+    <section id="cars" class="container">
+        <h2 class="section-title">НАШ АВТОПАРК</h2>
+        <div class="cars-grid" id="carsList"></div>
+    </section>
+
+    <section id="advantages" class="advantages-section">
+        <div class="advantages-container">
+            <h2 class="section-title">НАШИ ПРЕИМУЩЕСТВА</h2>
+
+            <div class="advantages-grid">
+                <div class="advantage-card">
+                    <div class="advantage-icon">🚗</div>
+                    <h3 class="advantage-title">Максимальный комфорт</h3>
+                    <ul class="advantage-list">
+                        <li><span class="list-icon">✓</span>Аренда без залога</li>
+                        <li><span class="list-icon">✓</span>Безлимитный пробег по Москве и области</li>
+                        <li><span class="list-icon">✓</span>Доставка авто в любое удобное место</li>
+                        <li><span class="list-icon">✓</span>Подача автомобиля в аэропорт</li>
+                    </ul>
+                </div>
+
+                <div class="advantage-card">
+                    <div class="advantage-icon">⚡</div>
+                    <h3 class="advantage-title">Гибкие условия</h3>
+                    <ul class="advantage-list">
+                        <li><span class="list-icon">✓</span>Продление аренды онлайн</li>
+                        <li><span class="list-icon">✓</span>Дополнительный водитель бесплатно</li>
+                        <li><span class="list-icon">✓</span>Авто с водителем</li>
+                        <li><span class="list-icon">✓</span>Видеорегистратор и детское кресло</li>
+                    </ul>
+                </div>
+
+                <div class="advantage-card">
+                    <div class="advantage-icon">🏢</div>
+                    <h3 class="advantage-title">Для бизнеса</h3>
+                    <ul class="advantage-list">
+                        <li><span class="list-icon">✓</span>Работаем с ИП и ООО</li>
+                        <li><span class="list-icon">✓</span>Полный пакет документов</li>
+                        <li><span class="list-icon">✓</span>Безналичный расчет</li>
+                        <li><span class="list-icon">✓</span>Специальные условия для компаний</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="discount-section">
+                <h3 class="discount-title">🎉 Выгодная система скидок</h3>
+                <div class="discount-grid">
+                    <div class="discount-card">
+                        <div class="discount-value">5%</div>
+                        <div class="discount-condition">При бронировании от 10 суток</div>
+                    </div>
+                    <div class="discount-card">
+                        <div class="discount-value">15%</div>
+                        <div class="discount-condition">При аренде от 15 суток</div>
+                    </div>
+                    <div class="discount-card">
+                        <div class="discount-value">30%</div>
+                        <div class="discount-condition">При аренде от 30 суток</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 40px;">
+                    <h4 style="color: #ffd700; margin-bottom: 20px;">Накопительные скидки</h4>
+                    <div class="discount-grid">
+                        <div class="discount-card">
+                            <div class="discount-value">5%</div>
+                            <div class="discount-condition">При общей сумме аренды от 50 000₽</div>
+                        </div>
+                        <div class="discount-card">
+                            <div class="discount-value">10%</div>
+                            <div class="discount-condition">При общей сумме аренды от 500 000₽</div>
+                        </div>
+                        <div class="discount-card">
+                            <div class="discount-value">15%</div>
+                            <div class="discount-condition">При общей сумме аренды от 1 000 000₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rent" class="container">
+        <h2 class="section-title">АРЕНДОВАТЬ АВТОМОБИЛЬ</h2>
+        <div class="form-section">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Ваше имя</label>
+                    <input type="text" id="userName" placeholder="Введите ваше имя">
+                </div>
+                <div class="form-group">
+                    <label>Начальный баланс</label>
+                    <input type="number" id="initialBalance" value="5000" placeholder="Сумма в рублях">
+                </div>
+            </div>
+            <button class="cta-button" onclick="createUser()" style="width: 100%">Создать профиль</button>
+        </div>
+
+        <div class="form-section">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Выберите автомобиль</label>
+                    <select id="carSelect">
+                        <option value="">Выберите автомобиль</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Длительность аренды (минут)</label>
+                    <input type="number" id="duration" value="120" placeholder="В минутах">
+                </div>
+                <div class="form-group">
+                    <label>Планируемое расстояние (км)</label>
+                    <input type="number" id="distance" value="100" placeholder="В километрах">
+                </div>
+            </div>
+            <button class="cta-button" onclick="rentCar()" style="width: 100%">Арендовать автомобиль</button>
+        </div>
+
+        <div class="user-panel" id="userPanel" style="display: none;">
+            <h3 style="text-align: center; margin-bottom: 20px; color: #ffd700;">ВАШ ПРОФИЛЬ</h3>
+            <div id="userInfo"></div>
+            <div class="user-stats" id="userStats"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <button class="rent-button" onclick="endRental()">Завершить аренду</button>
+                <button class="rent-button" onclick="addBalance(1000)">Пополнить баланс</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="container">
+        <h2 class="section-title">ПОЧЕМУ МЫ?</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🚗</div>
+                <h3>Широкий выбор</h3>
+                <p>Автомобили премиум-класса от ведущих мировых производителей</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Быстрое оформление</h3>
+                <p>Процесс аренды занимает не более 15 минут</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Полная страховка</h3>
+                <p>Все автомобили застрахованы по программе КАСКО</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📞</div>
+                <h3>Круглосуточная поддержка</h3>
+                <p>Наша служба поддержки работает 24/7</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts" class="contacts-section">
+        <div class="contacts-container">
+            <div class="contacts-header">
+                <h2>КОНТАКТЫ</h2>
+            </div>
+            <div class="contacts-grid">
+                <div class="contact-column">
+                    <div class="contact-item">
+                        <div class="contact-label">ТЕЛЕФОНЫ</div>
+                        <div class="phone-number">
+                            <span class="phone-icon">📞</span>
+                            <div>
+                                <div class="contact-value">+7 (980) 123-00-12</div>
+                            </div>
+                        </div>
+                        <div class="phone-number">
+                            <span class="phone-icon">📞</span>
+                            <div>
+                                <div class="contact-value">+7 (800) 700-57-30</div>
+                                <div class="contact-subvalue">Бесплатный по России</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-column">
+                    <div class="contact-item">
+                        <div class="contact-label">АДРЕС</div>
+                        <div class="contact-value">
+                            <span class="address-icon">📍</span>
+                            г. Москва
+                        </div>
+                        <div class="contact-subvalue">Сытинский переулок, 3с5, Москва, 123104</div>
+                    </div>
+                </div>
+
+                <div class="contact-column">
+                    <div class="contact-item">
+                        <div class="contact-label">ВРЕМЯ РАБОТЫ</div>
+                        <div class="work-hours">
+                            <div class="work-hours-row">
+                                <span class="work-days">Пн-Пт</span>
+                                <span class="work-time">10:00 - 21:00</span>
+                            </div>
+                            <div class="work-hours-row">
+                                <span class="work-days">Сб-Вс</span>
+                                <span class="work-time">10:00 - 20:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-column map-column">
+                    <div class="map-container">
+                        <img src="https://avatars.mds.yandex.net/get-altay/5484729/2a0000017c3b4c8d5f2c1a4d7c5d5e5b5f5a/XXL_height" alt="Карта расположения CarRent" class="map-image">
+                        <div class="map-overlay">
+                            <div class="map-icon">🗺️</div>
+                            <div class="map-text">
+                                <p><strong>Мы находимся в центре Москвы</strong></p>
+                                <p style="margin-top: 10px; opacity: 0.8;">Сытинский переулок, 3с5, Москва, 123104</p>
+                                <a href="https://yandex.ru/maps/org/carrent/1124717534/?ll=37.565145%2C55.742044&z=17"
+                                   target="_blank"
+                                   class="map-link">
+                                    Открыть в Яндекс Картах
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">CAR<span style="color: white;">RENT</span></div>
+            <p style="margin: 15px 0; opacity: 0.8;">Аренда премиальных автомобилей в Москве</p>
+            <p style="opacity: 0.6;">© 2025 CarRent. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Функции для модальных окон
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Закрытие модального окна при клике вне его
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        });
+
+        // Классы автомобилей и пользователя
+        class Car {
+            constructor(model, registration_number, price_per_minute, image) {
+                this.model = model;
+                this.registration_number = registration_number;
+                this.price_per_minute = price_per_minute;
+                this.status = "available";
+                this.image = image;
+            }
+
+            refill() {}
+            canDrive(distance_km) { return false; }
+        }
+
+        class StandardCar extends Car {
+            constructor(model, registration_number, price_per_minute, fuel_capacity, fuel_consumption, current_fuel, image) {
+                super(model, registration_number, price_per_minute, image);
+                this.fuel_capacity = fuel_capacity;
+                this.fuel_consumption = fuel_consumption;
+                this.current_fuel = current_fuel;
+            }
+
+            refill() {
+                this.current_fuel = this.fuel_capacity;
+                return `🛢️ ${this.model} заправлен до ${this.fuel_capacity}л`;
+            }
+
+            canDrive(distance_km) {
+                const required_fuel = (distance_km * this.fuel_consumption) / 100;
+                return this.current_fuel >= required_fuel;
+            }
+
+            use(distance_km) {
+                const required_fuel = (distance_km * this.fuel_consumption) / 100;
+                this.current_fuel = Math.max(0, this.current_fuel - required_fuel);
+            }
+
+            getFuelPercentage() {
+                return (this.current_fuel / this.fuel_capacity) * 100;
+            }
+        }
+
+        class ElectricCar extends Car {
+            constructor(model, registration_number, price_per_minute, battery_capacity, energy_consumption, current_charge, image) {
+                super(model, registration_number, price_per_minute, image);
+                this.battery_capacity = battery_capacity;
+                this.energy_consumption = energy_consumption;
+                this.current_charge = current_charge;
+            }
+
+            refill() {
+                this.current_charge = this.battery_capacity;
+                return `⚡ ${this.model} заряжен до ${this.battery_capacity}%`;
+            }
+
+            canDrive(distance_km) {
+                const required_charge = (distance_km * this.energy_consumption) / 100;
+                return this.current_charge >= required_charge;
+            }
+
+            use(distance_km) {
+                const required_charge = (distance_km * this.energy_consumption) / 100;
+                this.current_charge = Math.max(0, this.current_charge - required_charge);
+            }
+
+            getChargePercentage() {
+                return (this.current_charge / this.battery_capacity) * 100;
+            }
+        }
+
+        class User {
+            constructor(user_id, name, balance = 0) {
+                this.user_id = user_id;
+                this.name = name;
+                this.balance = balance;
+                this.active_rental = null;
+                this.rental_history = [];
+            }
+
+            topUpBalance(amount) {
+                this.balance += amount;
+                return `Баланс пополнен на ${amount}₽. Текущий баланс: ${this.balance}₽`;
+            }
+
+            getRentalHistory() {
+                return this.rental_history;
+            }
+
+            rentCar(car, duration_minutes, distance_km) {
+                if (this.balance < 0) {
+                    throw new Error("Баланс отрицательный. Пожалуйста, пополните баланс.");
+                }
+                if (this.active_rental !== null) {
+                    throw new Error("У вас уже есть активная аренда.");
+                }
+                if (car.status !== "available") {
+                    throw new Error("Автомобиль недоступен для аренды.");
+                }
+                if (!car.canDrive(distance_km)) {
+                    throw new Error("Недостаточно топлива/заряда для поездки.");
+                }
+
+                const rental_cost = duration_minutes * car.price_per_minute;
+                if (this.balance < rental_cost) {
+                    throw new Error("Недостаточно средств для аренды.");
+                }
+
+                this.active_rental = { car, duration: duration_minutes, distance: distance_km };
+                this.balance -= rental_cost;
+                car.status = "rented";
+                return `Успешная аренда! Стоимость: ${rental_cost}₽`;
+            }
+
+            endRental() {
+                if (this.active_rental === null) {
+                    throw new Error("Нет активной аренды.");
+                }
+
+                const { car, distance } = this.active_rental;
+
+                if (car instanceof StandardCar) {
+                    car.use(distance);
+                } else if (car instanceof ElectricCar) {
+                    car.use(distance);
+                }
+
+                car.status = "available";
+                this.rental_history.push(this.active_rental);
+                this.active_rental = null;
+                return "Аренда завершена успешно!";
+            }
+        }
+
+        // Глобальные переменные
+        let currentUser = null;
+        const cars = [
+            new StandardCar("Mercedes-Benz S-Class", "А001МР77", 15, 80, 9, 65, "https://avatars.mds.yandex.net/get-autoru-vos/2146211/d599e8ada137015997a44078777b3874/1200x900"),
+            new StandardCar("BMW 7 Series", "В007МР77", 14, 78, 8, 70, "https://avatars.mds.yandex.net/get-autoru-vos/1964188/bb15d87ce4dcd5e9e1c210fed56fcd5a/1200x900"),
+            new ElectricCar("Tesla Model S", "Т007С77", 18, 100, 18, 85, "https://adsboard-static.spectrumdata.tech/images/8e/8e9e3bec-f49c-4c24-a210-907a4d82ba45.jpg"),
+            new ElectricCar("Porsche Taycan", "П911Т77", 20, 95, 20, 90, "https://images.finder.porsche.com/9b872a25-ad10-4ca4-af11-a03ce7cf295a/960"),
+            new StandardCar("Audi A8", "А008УД77", 13, 75, 8, 60, "https://carwise.ru/img/car/11828/thumb/206756a953b2e02.jpg"),
+            new StandardCar("Lexus LS", "Л007С77", 12, 70, 7, 55, "https://avatars.mds.yandex.net/get-autoru-vos/2198623/294bbfa185030c7620ab55ce64186c56/1200x900")
+        ];
+
+        // Функции интерфейса
+        function createUser() {
+            const name = document.getElementById('userName').value;
+            const balance = parseInt(document.getElementById('initialBalance').value);
+
+            if (!name) {
+                showError("Пожалуйста, введите имя пользователя");
+                return;
+            }
+
+            currentUser = new User(1, name, balance);
+            updateUI();
+            document.getElementById('userPanel').style.display = 'block';
+            showSuccess(`👤 Пользователь ${name} создан!\n
+            💰 Начальный баланс: ${balance}₽`);
+        }
+
+        function rentCar() {
+            if (!currentUser) {
+                showError("Сначала создайте пользователя");
+                return;
+            }
+
+            const carIndex = document.getElementById('carSelect').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            const distance = parseInt(document.getElementById('distance').value);
+
+            if (carIndex === "" || !duration || !distance) {
+                showError("Пожалуйста, заполните все поля для аренды");
+                return;
+            }
+
+            try {
+                const car = cars[carIndex];
+                const result = currentUser.rentCar(car, duration, distance);
+                showSuccess(result);
+                updateUI();
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function endRental() {
+            if (!currentUser) {
+                showError("Сначала создайте пользователя");
+                return;
+            }
+
+            try {
+                const result = currentUser.endRental();
+                showSuccess(result);
+                updateUI();
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function addBalance(amount) {
+            if (!currentUser) {
+                showError("Сначала создайте пользователя");
+                return;
+            }
+
+            const result = currentUser.topUpBalance(amount);
+            showSuccess(result);
+            updateUI();
+        }
+
+        function updateUI() {
+            updateCarsList();
+            updateCarSelect();
+            updateUserInfo();
+        }
+
+        function updateCarsList() {
+            const carsList = document.getElementById('carsList');
+            carsList.innerHTML = '';
+
+            cars.forEach((car, index) => {
+                const isElectric = car instanceof ElectricCar;
+                const percentage = isElectric ? car.getChargePercentage() : car.getFuelPercentage();
+
+                const carCard = document.createElement('div');
+                carCard.className = 'car-card';
+                carCard.innerHTML = `
+                    <div class="car-image" style="background-image: url('${car.image}')"></div>
+                    <div class="car-info">
+                        <div class="car-header">
+                            <div class="car-model">${car.model}</div>
+                            <div class="car-price">${car.price_per_minute}₽/мин</div>
+                        </div>
+                        <div class="car-details">
+                            <div class="car-detail">${isElectric ? '⚡' : '⛽'} ${Math.round(percentage)}%</div>
+                            <div class="car-detail">🔢 ${car.registration_number}</div>
+                            <div class="car-detail">${isElectric ? '⚡ Электромобиль' : '⛽ Бензиновый'}</div>
+                            <div class="car-detail">${car.status === 'available' ? '✅ Доступен' : '🚫 Арендован'}</div>
+                        </div>
+                        <button class="rent-button" onclick="selectCar(${index})" ${car.status !== 'available' ? 'disabled' : ''}>
+                            ${car.status === 'available' ? 'Арендовать' : 'Недоступен'}
+                        </button>
+                    </div>
+                `;
+                carsList.appendChild(carCard);
+            });
+        }
+
+        function selectCar(index) {
+            document.getElementById('carSelect').value = index;
+            document.getElementById('rent').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateCarSelect() {
+            const carSelect = document.getElementById('carSelect');
+            carSelect.innerHTML = '<option value="">Выберите автомобиль</option>';
+
+            cars.forEach((car, index) => {
+                if (car.status === "available") {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = `${car.model} - ${car.price_per_minute}₽/мин`;
+                    carSelect.appendChild(option);
+                }
+            });
+        }
+
+        function updateUserInfo() {
+            const userInfo = document.getElementById('userInfo');
+            const userStats = document.getElementById('userStats');
+
+            if (currentUser) {
+                userInfo.innerHTML = `
+                    <h4>👋 ${currentUser.name}</h4>
+                    <p>💰 Баланс: <strong>${currentUser.balance}₽</strong></p>
+                    <p>${currentUser.active_rental ? '🚗 В аренде: ' + currentUser.active_rental.car.model : '✅ Нет активной аренды'}</p>
+                `;
+
+                userStats.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.rental_history.length}</div>
+                        <div>Всего аренд</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.balance}₽</div>
+                        <div>Текущий баланс</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentUser.active_rental ? '1' : '0'}</div>
+                        <div>Активных аренд</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUI();
+        });
+    </script>
+</body>
+</html>
